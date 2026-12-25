@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { profile, projects, skills, roles, education } from './data.js';
 import { search, pieces, passages } from './search.js';
+import Graph from './Graph.jsx';
 
 const QUESTIONS = [
   'How do your agents avoid making things up?',
@@ -9,7 +10,6 @@ const QUESTIONS = [
   'Which vector databases do you know?',
 ];
 const NAV = [['Work', '#work'], ['Skills', '#skills'], ['Experience', '#experience'], ['Resume', '#resume']];
-const STARS = Array.from({ length: 46 }, (_, i) => [(i * 397) % 1440, (i * 211) % 430, 0.8 + ((i * 7) % 5) * 0.28]);
 const RIDGES = [
   ['far', 'M0 640 C120 600 210 560 330 590 S520 500 640 520 S820 610 930 570 S1160 480 1270 540 S1400 600 1440 580'],
   ['mid', 'M0 730 C140 700 230 640 380 680 S600 740 730 690 S960 620 1080 670 S1310 740 1440 690'],
@@ -34,13 +34,8 @@ function Sky({ theme }) {
   return (
     <div aria-hidden="true">
       <div className="sky" />
-      <div className="orbs">
-        <svg className="orb sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" /></svg>
-        <svg className="orb moon" viewBox="0 0 100 100"><path d="M58 11 A40 40 0 1 0 89 60 A33 33 0 0 1 58 11Z" /></svg>
-      </div>
       {/* The key redraws the neon lines each time the theme changes. */}
       <svg key={theme} className="hills" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
-        <g className="stars">{STARS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}</g>
         {RIDGES.map(([name, d]) => (
           <g className={name} key={name}>
             <path className="land" d={`${d} V900 H0Z`} />
@@ -54,21 +49,22 @@ function Sky({ theme }) {
   );
 }
 
-function Ask() {
+function Ask({ question, results, onAsk }) {
   const [draft, setDraft] = useState('');
-  const [question, setQuestion] = useState(QUESTIONS[0]);
-  const results = search(question);
-  const ask = (q) => { setQuestion(q); setDraft(''); };
+  const ask = (q) => { onAsk(q); setDraft(''); };
   return (
     <section className="glass ask" aria-labelledby="ask-title">
-      <h2 id="ask-title">Ask my resume</h2>
-      <form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) ask(draft.trim()); }}>
-        <label className="sr" htmlFor="q">Your question</label>
-        <input id="q" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Try “RAG” or “Kubernetes”" maxLength="120" autoComplete="off" enterKeyHint="search" />
-        <button type="submit">Ask</button>
-      </form>
-      <div className="chips">
-        {QUESTIONS.map((q) => <button type="button" key={q} aria-pressed={q === question} onClick={() => ask(q)}>{q}</button>)}
+      <div>
+        <h2 id="ask-title">Ask my resume</h2>
+        <form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) ask(draft.trim()); }}>
+          <label className="sr" htmlFor="q">Your question</label>
+          <input id="q" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Try “RAG” or “Kubernetes”" maxLength="120" autoComplete="off" enterKeyHint="search" />
+          <button type="submit">Ask</button>
+        </form>
+        <div className="chips">
+          {QUESTIONS.map((q) => <button type="button" key={q} aria-pressed={q === question} onClick={() => ask(q)}>{q}</button>)}
+        </div>
+        <p className="note">A keyword search over {passages.length} passages, running in your browser. No model writes these answers.</p>
       </div>
       <div className="answer" aria-live="polite">
         <p className="asked">{question}</p>
@@ -80,7 +76,6 @@ function Ask() {
           </blockquote>
         ))}
       </div>
-      <p className="note">A keyword search over {passages.length} passages, running in your browser. No model writes these answers.</p>
     </section>
   );
 }
@@ -100,6 +95,9 @@ const Resume = () => <a className="button" href={`${import.meta.env.BASE_URL}Kar
 
 export default function App() {
   const [theme, toggle] = useTheme();
+  const [question, setQuestion] = useState(QUESTIONS[0]);
+  const results = useMemo(() => search(question), [question]);
+  const lit = useMemo(() => results.map((r) => r.text), [results]);
   return (
     <>
       <Sky theme={theme} />
@@ -120,7 +118,8 @@ export default function App() {
             <p>{profile.summary}</p>
             <div className="actions"><Resume /><a className="button quiet" href="#work">See my work</a></div>
           </div>
-          <Ask />
+          <Graph lit={lit} theme={theme} />
+          <Ask question={question} results={results} onAsk={setQuestion} />
         </div>
 
         <section id="work" aria-labelledby="work-title">
