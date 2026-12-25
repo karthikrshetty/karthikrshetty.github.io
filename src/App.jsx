@@ -20,7 +20,7 @@ function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'day');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'night' ? '#060714' : '#e6ecff';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'night' ? '#04070a' : '#eff3f5';
   }, [theme]);
   const toggle = () => {
     const next = theme === 'night' ? 'day' : 'night';
