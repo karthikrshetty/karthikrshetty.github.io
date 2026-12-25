@@ -10,13 +10,17 @@ const QUESTIONS = [
 ];
 const NAV = [['Work', '#work'], ['Skills', '#skills'], ['Experience', '#experience'], ['Resume', '#resume']];
 const STARS = Array.from({ length: 46 }, (_, i) => [(i * 397) % 1440, (i * 211) % 430, 0.8 + ((i * 7) % 5) * 0.28]);
-const LIGHTS = Array.from({ length: 40 }, (_, i) => [(i * 263) % 1440, 842 + ((i * 37) % 48)]);
+const RIDGES = [
+  ['far', 'M0 640 C120 600 210 560 330 590 S520 500 640 520 S820 610 930 570 S1160 480 1270 540 S1400 600 1440 580'],
+  ['mid', 'M0 730 C140 700 230 640 380 680 S600 740 730 690 S960 620 1080 670 S1310 740 1440 690'],
+  ['near', 'M0 820 C180 770 320 800 470 815 S760 770 900 800 S1220 850 1440 790'],
+];
 
 function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'day');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]').content = theme === 'night' ? '#071426' : '#8ec5e8';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'night' ? '#060714' : '#e6ecff';
   }, [theme]);
   const toggle = () => {
     const next = theme === 'night' ? 'day' : 'night';
@@ -26,17 +30,25 @@ function useTheme() {
   return [theme, toggle];
 }
 
-function Sky() {
+function Sky({ theme }) {
   return (
     <div aria-hidden="true">
       <div className="sky" />
-      <div className="orbs"><div className="orb sun" /><div className="orb moon" /></div>
-      <svg className="hills" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+      <div className="orbs">
+        <svg className="orb sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" /></svg>
+        <svg className="orb moon" viewBox="0 0 100 100"><path d="M58 11 A40 40 0 1 0 89 60 A33 33 0 0 1 58 11Z" /></svg>
+      </div>
+      {/* The key redraws the neon lines each time the theme changes. */}
+      <svg key={theme} className="hills" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
         <g className="stars">{STARS.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}</g>
-        <path className="far" d="M0 640 C120 600 210 560 330 590 S520 500 640 520 S820 610 930 570 S1160 480 1270 540 S1400 600 1440 580 V900 H0Z" />
-        <path className="mid" d="M0 730 C140 700 230 640 380 680 S600 740 730 690 S960 620 1080 670 S1310 740 1440 690 V900 H0Z" />
-        <path className="near" d="M0 820 C180 770 320 800 470 815 S760 770 900 800 S1220 850 1440 790 V900 H0Z" />
-        <g className="lights">{LIGHTS.map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.7" />)}</g>
+        {RIDGES.map(([name, d]) => (
+          <g className={name} key={name}>
+            <path className="land" d={`${d} V900 H0Z`} />
+            {[52, 32, 15].map((y, i) => <path className="line" key={y} d={d} transform={`translate(0 ${y})`} opacity={0.12 + i * 0.1} />)}
+            <path className="line halo" d={d} pathLength="1" />
+            <path className="line crest" d={d} pathLength="1" />
+          </g>
+        ))}
       </svg>
     </div>
   );
@@ -90,7 +102,7 @@ export default function App() {
   const [theme, toggle] = useTheme();
   return (
     <>
-      <Sky />
+      <Sky theme={theme} />
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <a className="home glass" href="#main">Karthik</a>
