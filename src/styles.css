@@ -86,7 +86,7 @@ h3 { font-size: 1.3rem; font-weight: 580; letter-spacing: -.01em; }
 .graph { justify-self: center; width: min(100%, 500px); }
 .graph canvas { display: block; width: 100%; aspect-ratio: 1; cursor: grab; touch-action: pan-y; }
 .graph canvas:active { cursor: grabbing; }
-.graph figcaption { max-width: 24rem; margin: 4px auto 0; font-size: .9375rem; line-height: 1.4; color: var(--soft); text-align: center; text-wrap: balance; }
+.graph figcaption { width: fit-content; max-width: 22rem; margin: 4px auto 0; padding: 8px 16px; border-radius: 12px; background: var(--glass); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-size: .9375rem; line-height: 1.4; color: var(--soft); text-align: center; text-wrap: balance; }
 
 .ask { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px 48px; padding: 36px; }
 .ask h2 { font-size: 1.65rem; }
