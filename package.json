@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "5.3.1",
+    "@fontsource-variable/saira": "5.3.1",
     "pdfkit": "0.21.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
