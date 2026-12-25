@@ -69,18 +69,20 @@ export default function Graph({ lit, theme }) {
         ctx.fillStyle = heat > 0.4 ? signal : nodes[i].kind === 'line' ? core : tube;
         ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, TAU); ctx.fill();
       });
-      const named = new Set();
+      const placed = new Map();
       ctx.font = "600 14px 'Anek Latin Variable', sans-serif";
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      [...v.lit].sort((a, b) => spots[b].z - spots[a].z).forEach((i) => {
-        if (named.has(nodes[i].label)) return;
-        named.add(nodes[i].label);
+      [...v.lit].forEach((i) => {
+        if (placed.has(nodes[i].label)) return;
         const wide = ctx.measureText(nodes[i].label).width;
         const x = Math.max(6, Math.min(size - wide - 6, spots[i].x + 14));
+        let y = spots[i].y - 16;
+        placed.forEach((p) => { if (x < p.x + p.wide + 8 && p.x < x + wide + 8 && Math.abs(y - p.y) < 20) y = p.y + (y < p.y ? -20 : 20); });
+        placed.set(nodes[i].label, { x, y, wide });
         ctx.globalAlpha = v.glow[i];
-        ctx.lineWidth = 5; ctx.strokeStyle = page; ctx.strokeText(nodes[i].label, x, spots[i].y - 16);
-        ctx.fillStyle = ink; ctx.fillText(nodes[i].label, x, spots[i].y - 16);
+        ctx.lineWidth = 5; ctx.strokeStyle = page; ctx.strokeText(nodes[i].label, x, y);
+        ctx.fillStyle = ink; ctx.fillText(nodes[i].label, x, y);
       });
       ctx.globalAlpha = 1;
     };
