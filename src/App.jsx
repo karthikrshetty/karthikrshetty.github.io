@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { profile, projects, skills, roles, education } from './data.js';
 import { search, pieces, passages } from './search.js';
 import Graph from './Graph.jsx';
@@ -18,7 +18,8 @@ const RIDGES = [
 
 function useTheme() {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'day');
-  useEffect(() => {
+  // A layout effect, so the new colours are in place before the map reads them.
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[name="theme-color"]').content = theme === 'night' ? '#04070a' : '#eff3f5';
   }, [theme]);
